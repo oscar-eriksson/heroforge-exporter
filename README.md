@@ -13,7 +13,7 @@ The models exported by this tool aren't as detailed as the official HeroForge do
 ```javascript
 (() => {
   const script = document.createElement('script');
-  script.src = 'https://cdn.jsdelivr.net/gh/marianocordoba/heroforge-exporter@main/dist/hfe.js';
+  script.src = 'https://cdn.jsdelivr.net/gh/oscar-eriksson/heroforge-exporter@main/dist/hfe.js';
   document.head.appendChild(script);
 })();
 ```
