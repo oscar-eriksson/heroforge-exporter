@@ -13,10 +13,14 @@
 // Type Declarations for HeroForge/RenderKit globals
 // ============================================================
 
+interface Display {
+  meshes: Record<string, Mesh>
+  // Companions (e.g. a parrot/hawk perched on the hand) are child displays
+  displayChildren?: Record<string, Display>
+}
+
 declare const CK: {
-  activeDisplay: {
-    meshes: Record<string, Mesh>
-  }
+  activeDisplay: Display
   scene: {
     updateMatrixWorld(force: boolean): void
   }
@@ -483,9 +487,9 @@ function shouldIncludeMesh(mesh: Mesh, slotName: string | undefined): boolean {
 function collectMeshes(): CollectedMeshes {
   const characterMeshes: Mesh[] = []
   const baseMeshes: Mesh[] = []
-  const display = CK.activeDisplay
+  const rootDisplay = CK.activeDisplay
 
-  if (!display || !display.meshes) {
+  if (!rootDisplay || !rootDisplay.meshes) {
     console.error('No active display found.')
     return { characterMeshes, baseMeshes }
   }
@@ -508,10 +512,20 @@ function collectMeshes(): CollectedMeshes {
     }
   }
 
-  for (const [slotName, mesh] of Object.entries(display.meshes)) {
-    if (!mesh || slotName.startsWith('_')) continue
-    collectRecursive(mesh, slotName)
+  // Walk the root display and any child displays (companions such as birds)
+  const seen = new Set<Display>()
+  function collectDisplay(display: Display): void {
+    if (!display || seen.has(display)) return
+    seen.add(display)
+    for (const [slotName, mesh] of Object.entries(display.meshes || {})) {
+      if (!mesh || slotName.startsWith('_')) continue
+      collectRecursive(mesh, slotName)
+    }
+    for (const child of Object.values(display.displayChildren || {})) {
+      collectDisplay(child)
+    }
   }
+  collectDisplay(rootDisplay)
 
   console.log(`Collected ${characterMeshes.length} character meshes, ${baseMeshes.length} base meshes`)
   return { characterMeshes, baseMeshes }

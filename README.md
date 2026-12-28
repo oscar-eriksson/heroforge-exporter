@@ -23,6 +23,22 @@ The models exported by this tool aren't as detailed as the official HeroForge do
 
 ![HeroForge Exporter Widget](./ss.png)
 
+## Run a local build
+
+1. `bun install && bun run build`
+2. `cd dist && python3 -m http.server 8000` (leave it running)
+3. On the HeroForge page, paste this into the console:
+
+```javascript
+(() => {
+  const script = document.createElement('script');
+  script.src = 'http://localhost:8000/hfe.js?' + Date.now();
+  document.head.appendChild(script);
+})();
+```
+
+Reload the HeroForge page before pasting again after a rebuild.
+
 ## Disclaimer
 
 - This tool is not affiliated with or endorsed by HeroForge. Please respect HeroForge's terms of service and intellectual property rights.
